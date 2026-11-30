@@ -17,6 +17,7 @@ package org.jitsi.xmpp.extensions.jingle;
 
 import org.apache.commons.lang3.StringUtils;
 import org.jitsi.utils.MediaType;
+import org.jitsi.xmpp.util.AsciiCase;
 
 /**
  * The class contains a number of utility methods that are meant to facilitate
@@ -49,7 +50,7 @@ public class JingleUtils
         RtpDescriptionPacketExtension desc = getRtpDescription(content);
         if (desc != null)
         {
-            String rtpMedia = desc.getMedia().toLowerCase();
+            String rtpMedia = AsciiCase.toLowerCase(desc.getMedia());
             if (StringUtils.isNotEmpty(rtpMedia))
             {
                 mediaTypeName = rtpMedia;

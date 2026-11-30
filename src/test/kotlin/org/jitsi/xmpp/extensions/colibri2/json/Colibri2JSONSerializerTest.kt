@@ -19,9 +19,11 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.node.ObjectNode
 import io.kotest.assertions.asClue
 import io.kotest.assertions.json.shouldEqualJson
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.beInstanceOf
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.jitsi.xmpp.extensions.colibri2.AbstractConferenceModificationIQ
@@ -86,6 +88,37 @@ class Colibri2JSONSerializerTest : ShouldSpec() {
                         diff.hasDifferences() shouldBe false
                     }
                 }
+            }
+        }
+
+        context("deserializing the protocol and type of a connect") {
+            fun deserialize(protocol: String, type: String): String {
+                val json = ObjectMapper().readTree(
+                    """{ "meeting-id": "m", "connects": [ { "id": "c", "url": "wss://example.com/c", """ +
+                        """"protocol": "$protocol", "type": "$type" } ] }"""
+                )
+                json.shouldBeInstanceOf<ObjectNode>()
+                return Colibri2JSONDeserializer.deserializeConferenceModify(json).build().toXML().toString()
+            }
+
+            should("accept lower, upper and mixed case") {
+                listOf("mediajson", "MEDIAJSON", "MediaJson").forEach { protocol ->
+                    listOf("transcriber", "TRANSCRIBER", "Transcriber").forEach { type ->
+                        val xml = deserialize(protocol, type)
+                        xml shouldContain "protocol='mediajson'"
+                        xml shouldContain "type='transcriber'"
+                    }
+                }
+            }
+            should("not accept a letter that is not ASCII") {
+                // U+017F has the upper case "S".
+                shouldThrow<IllegalArgumentException> { deserialize("mediaj\u017Fon", "recorder") }
+                shouldThrow<IllegalArgumentException> { deserialize("mediajson", "tran\u017Fcriber") }
+                shouldThrow<IllegalArgumentException> { deserialize("mediajson", "tran\u017Flator") }
+            }
+            should("not accept an unknown value") {
+                shouldThrow<IllegalArgumentException> { deserialize("other", "recorder") }
+                shouldThrow<IllegalArgumentException> { deserialize("mediajson", "other") }
             }
         }
     }

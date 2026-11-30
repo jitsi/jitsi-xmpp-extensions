@@ -17,6 +17,7 @@ package org.jitsi.xmpp.extensions.jibri;
 
 import org.jitsi.xmpp.extensions.AbstractPacketExtension;
 import org.jitsi.xmpp.extensions.DefaultPacketExtensionProvider;
+import org.jitsi.xmpp.util.AsciiCase;
 import org.apache.commons.lang3.StringUtils;
 import org.jivesoftware.smack.provider.ProviderManager;
 
@@ -104,14 +105,8 @@ public class JibriBusyStatusPacketExt
             if (StringUtils.isEmpty(status))
                 return UNDEFINED;
 
-            try
-            {
-                return BusyStatus.valueOf(status.toUpperCase());
-            }
-            catch(IllegalArgumentException e)
-            {
-                return UNDEFINED;
-            }
+            BusyStatus parsed = AsciiCase.parseEnum(BusyStatus.class, status);
+            return parsed != null ? parsed : UNDEFINED;
         }
     }
 }

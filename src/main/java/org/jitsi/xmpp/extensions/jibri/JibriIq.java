@@ -17,6 +17,7 @@ package org.jitsi.xmpp.extensions.jibri;
 
 import org.apache.commons.lang3.StringUtils;
 
+import org.jitsi.xmpp.util.AsciiCase;
 import org.jivesoftware.smack.packet.*;
 import org.jxmpp.jid.EntityBareJid;
 
@@ -578,14 +579,8 @@ public class JibriIq
             if (StringUtils.isEmpty(action))
                 return UNDEFINED;
 
-            try
-            {
-                return Action.valueOf(action.toUpperCase());
-            }
-            catch(IllegalArgumentException e)
-            {
-                return UNDEFINED;
-            }
+            Action parsed = AsciiCase.parseEnum(Action.class, action);
+            return parsed != null ? parsed : UNDEFINED;
         }
     }
 
@@ -648,14 +643,8 @@ public class JibriIq
             if (StringUtils.isEmpty(status))
                 return UNDEFINED;
 
-            try
-            {
-                return RecordingMode.valueOf(status.toUpperCase());
-            }
-            catch(IllegalArgumentException e)
-            {
-                return UNDEFINED;
-            }
+            RecordingMode parsed = AsciiCase.parseEnum(RecordingMode.class, status);
+            return parsed != null ? parsed : UNDEFINED;
         }
     }
 
@@ -695,14 +684,8 @@ public class JibriIq
             if (StringUtils.isEmpty(status))
                 return UNDEFINED;
 
-            try
-            {
-                return FailureReason.valueOf(status.toUpperCase());
-            }
-            catch(IllegalArgumentException e)
-            {
-                return UNDEFINED;
-            }
+            FailureReason parsed = AsciiCase.parseEnum(FailureReason.class, status);
+            return parsed != null ? parsed : UNDEFINED;
         }
     }
 
@@ -768,14 +751,8 @@ public class JibriIq
             if (StringUtils.isEmpty(status))
                 return UNDEFINED;
 
-            try
-            {
-                return Status.valueOf(status.toUpperCase());
-            }
-            catch(IllegalArgumentException e)
-            {
-                return UNDEFINED;
-            }
+            Status parsed = AsciiCase.parseEnum(Status.class, status);
+            return parsed != null ? parsed : UNDEFINED;
         }
     }
 }

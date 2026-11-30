@@ -15,6 +15,7 @@
  */
 package org.jitsi.xmpp.extensions.colibri2;
 
+import org.jitsi.xmpp.extensions.*;
 import org.jivesoftware.smack.parsing.*;
 import org.junit.jupiter.api.*;
 
@@ -48,6 +49,61 @@ public class SctpTest
 
         assertThrows(SmackParsingException.class, () -> {
             provider.parse(getParserFor("<sctp role='abcd'/>"));
+        });
+    }
+
+    @Test
+    public void parseRole()
+        throws Exception
+    {
+        Sctp.Provider provider = new Sctp.Provider();
+
+        for (String role : new String[] { "client", "CLIENT", "Client", "cLiEnT" })
+        {
+            assertEquals(Sctp.Role.CLIENT, Sctp.Role.parseString(role), role);
+            assertEquals(Sctp.Role.CLIENT, provider.parse(getParserFor("<sctp role='" + role + "'/>")).getRole(), role);
+        }
+        for (String role : new String[] { "server", "SERVER", "Server" })
+        {
+            assertEquals(Sctp.Role.SERVER, Sctp.Role.parseString(role), role);
+            assertEquals(Sctp.Role.SERVER, provider.parse(getParserFor("<sctp role='" + role + "'/>")).getRole(), role);
+        }
+
+        // U+0131 and U+017F have the upper case "I" and "S".
+        for (String role : new String[] { "", "other", "client ", "clıent", "ſerver" })
+        {
+            assertThrows(IllegalArgumentException.class, () -> Sctp.Role.parseString(role), role);
+            assertThrows(
+                SmackParsingException.class,
+                () -> provider.parse(getParserFor("<sctp role='" + role + "'/>")),
+                role);
+
+            Sctp sctp = new Sctp();
+            sctp.setAttribute(Sctp.ROLE_ATTR_NAME, role);
+            assertThrows(IllegalArgumentException.class, sctp::getRole, role);
+        }
+    }
+
+    @Test
+    public void parseRoleDoesNotDependOnDefaultLocale()
+        throws Throwable
+    {
+        Sctp.Provider provider = new Sctp.Provider();
+
+        DefaultLocale.with(DefaultLocale.TURKISH, () ->
+        {
+            for (String role : new String[] { "client", "CLIENT", "Client" })
+            {
+                assertEquals(Sctp.Role.CLIENT, Sctp.Role.parseString(role), role);
+                assertEquals(
+                    Sctp.Role.CLIENT,
+                    provider.parse(getParserFor("<sctp role='" + role + "'/>")).getRole(),
+                    role);
+            }
+            // The value that the builder writes is the same in each locale.
+            Sctp sctp = new Sctp.Builder().setRole(Sctp.Role.CLIENT).build();
+            assertEquals("client", sctp.getAttributeAsString(Sctp.ROLE_ATTR_NAME));
+            assertEquals(Sctp.Role.CLIENT, sctp.getRole());
         });
     }
 }

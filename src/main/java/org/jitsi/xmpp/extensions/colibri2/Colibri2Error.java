@@ -17,6 +17,7 @@ package org.jitsi.xmpp.extensions.colibri2;
 
 import org.jetbrains.annotations.*;
 import org.jitsi.xmpp.extensions.*;
+import org.jitsi.xmpp.util.*;
 import org.jivesoftware.smack.packet.*;
 import org.jivesoftware.smack.parsing.*;
 import org.jivesoftware.smack.xml.*;
@@ -47,7 +48,7 @@ public class Colibri2Error
     public Colibri2Error(Reason reason)
     {
         super(NAMESPACE, ELEMENT);
-        setAttribute(REASON_ATTR_NAME, reason.toString().toLowerCase());
+        setAttribute(REASON_ATTR_NAME, AsciiCase.toLowerCase(reason.toString()));
     }
 
     public Colibri2Error()
@@ -109,7 +110,7 @@ public class Colibri2Error
                 return UNSPECIFIED;
             }
 
-            return Reason.valueOf(s.toUpperCase());
+            return AsciiCase.enumValueOf(Reason.class, s);
         }
     }
 }

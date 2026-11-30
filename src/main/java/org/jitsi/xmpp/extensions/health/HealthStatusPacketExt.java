@@ -17,6 +17,7 @@ package org.jitsi.xmpp.extensions.health;
 
 import org.jitsi.xmpp.extensions.AbstractPacketExtension;
 import org.jitsi.xmpp.extensions.DefaultPacketExtensionProvider;
+import org.jitsi.xmpp.util.AsciiCase;
 import org.apache.commons.lang3.StringUtils;
 import org.jivesoftware.smack.provider.ProviderManager;
 
@@ -104,14 +105,8 @@ public class HealthStatusPacketExt
             {
                 return UNDEFINED;
             }
-            try
-            {
-                return Health.valueOf(health.toUpperCase());
-            }
-            catch (IllegalArgumentException e)
-            {
-                return UNDEFINED;
-            }
+            Health parsed = AsciiCase.parseEnum(Health.class, health);
+            return parsed != null ? parsed : UNDEFINED;
         }
     }
 }

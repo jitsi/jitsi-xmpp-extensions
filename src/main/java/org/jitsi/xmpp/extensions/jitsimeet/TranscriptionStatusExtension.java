@@ -16,6 +16,7 @@
 package org.jitsi.xmpp.extensions.jitsimeet;
 
 import org.jitsi.xmpp.extensions.*;
+import org.jitsi.xmpp.util.*;
 
 /**
  * The packet extension added to the MUC presence to broadcast current
@@ -67,8 +68,7 @@ public class TranscriptionStatusExtension
      */
     public Status getStatus()
     {
-        return Status.valueOf(
-            ((String) getAttribute(STATUS_ATTRIBUTE)).toUpperCase());
+        return AsciiCase.enumValueOf(Status.class, (String) getAttribute(STATUS_ATTRIBUTE));
     }
 
     /**

@@ -37,6 +37,7 @@ import org.jitsi.xmpp.extensions.colibri2.Sources
 import org.jitsi.xmpp.extensions.colibri2.Transport
 import org.jitsi.xmpp.extensions.jingle.ExtmapAllowMixedPacketExtension
 import org.jitsi.xmpp.extensions.jingle.IceUdpTransportPacketExtension
+import org.jitsi.xmpp.util.AsciiCase
 import org.jivesoftware.smackx.muc.MUCRole
 import java.lang.IllegalArgumentException
 import java.net.URI
@@ -340,11 +341,13 @@ object Colibri2JSONDeserializer {
                     val connectObj = Connect(
                         id = connect[Connect.ID_ATTR_NAME]!!.asText(),
                         url = URI(connect[Connect.URL_ATTR_NAME]!!.asText()),
-                        protocol = Connect.Protocols.valueOf(
-                            connect[Connect.PROTOCOL_ATTR_NAME]!!.asText().uppercase()
+                        protocol = AsciiCase.enumValueOf(
+                            Connect.Protocols::class.java,
+                            connect[Connect.PROTOCOL_ATTR_NAME]!!.asText()
                         ),
-                        type = Connect.Types.valueOf(
-                            connect[Connect.TYPE_ATTR_NAME]!!.asText().uppercase()
+                        type = AsciiCase.enumValueOf(
+                            Connect.Types::class.java,
+                            connect[Connect.TYPE_ATTR_NAME]!!.asText()
                         ),
                         audio = connect[Connect.AUDIO_ATTR_NAME]?.asBoolean() ?: false,
                         video = connect[Connect.VIDEO_ATTR_NAME]?.asBoolean() ?: false,

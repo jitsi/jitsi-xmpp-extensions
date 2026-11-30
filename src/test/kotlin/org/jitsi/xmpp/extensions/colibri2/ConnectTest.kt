@@ -149,6 +149,42 @@ class ConnectTest : ShouldSpec() {
             }
         }
 
+        context("Parsing protocol and type in upper and mixed case") {
+            listOf("mediajson", "MEDIAJSON", "MediaJson").forEach { protocol ->
+                listOf("transcriber", "TRANSCRIBER", "Transcriber").forEach { type ->
+                    val connect = provider.parse(
+                        PacketParserUtils.getParserFor(
+                            "<connect id='conn' url='$url' protocol='$protocol' type='$type'/>"
+                        )
+                    )
+                    connect.protocol shouldBe Connect.Protocols.MEDIAJSON
+                    connect.type shouldBe Connect.Types.TRANSCRIBER
+                }
+            }
+        }
+        context("Parsing a protocol with a letter that is not ASCII") {
+            // U+017F has the upper case "S".
+            shouldThrow<SmackParsingException> {
+                provider.parse(
+                    PacketParserUtils.getParserFor(
+                        "<connect id='conn' url='$url' protocol='mediajſon' type='recorder'/>"
+                    )
+                )
+            }
+        }
+        context("Parsing a type with a letter that is not ASCII") {
+            // U+017F has the upper case "S".
+            listOf("tranſcriber", "tranſlator").forEach { type ->
+                shouldThrow<SmackParsingException> {
+                    provider.parse(
+                        PacketParserUtils.getParserFor(
+                            "<connect id='conn' url='$url' protocol='mediajson' type='$type'/>"
+                        )
+                    )
+                }
+            }
+        }
+
         context("Parsing with HTTP headers") {
             context("Single HTTP header") {
                 val connect = provider.parse(
