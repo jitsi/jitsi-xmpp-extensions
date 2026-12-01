@@ -17,6 +17,7 @@ package org.jitsi.xmpp.extensions.colibri2;
 
 import org.jetbrains.annotations.*;
 import org.jitsi.xmpp.extensions.*;
+import org.jitsi.xmpp.util.*;
 import org.jivesoftware.smack.packet.*;
 import org.jivesoftware.smack.parsing.*;
 import org.jivesoftware.smack.xml.*;
@@ -58,7 +59,7 @@ public class Sctp
 
         if (b.role != null)
         {
-            setAttribute(ROLE_ATTR_NAME, b.role.toString().toLowerCase());
+            setAttribute(ROLE_ATTR_NAME, AsciiCase.toLowerCase(b.role.toString()));
         }
         if (b.port != null)
         {
@@ -76,7 +77,7 @@ public class Sctp
     {
         String roleString = getAttributeAsString(ROLE_ATTR_NAME);
         if (roleString == null) return null;
-        return Role.valueOf(roleString.toUpperCase());
+        return Role.parseString(roleString);
     }
 
     @Nullable
@@ -161,7 +162,7 @@ public class Sctp
 
         public static Role parseString(String s)
         {
-            return valueOf(s.toUpperCase());
+            return AsciiCase.enumValueOf(Role.class, s);
         }
     }
 }

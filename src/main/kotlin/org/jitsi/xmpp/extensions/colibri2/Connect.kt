@@ -17,6 +17,7 @@ package org.jitsi.xmpp.extensions.colibri2
 
 import org.jitsi.xmpp.extensions.AbstractPacketExtension
 import org.jitsi.xmpp.extensions.DefaultPacketExtensionProvider
+import org.jitsi.xmpp.util.AsciiCase
 import org.jivesoftware.smack.packet.XmlEnvironment
 import org.jivesoftware.smack.parsing.SmackParsingException
 import org.jivesoftware.smack.xml.XmlPullParser
@@ -244,14 +245,14 @@ class ConnectProvider : DefaultPacketExtensionProvider<Connect>(Connect::class.j
         val protocolStr = parser.getAttributeValue("", Connect.PROTOCOL_ATTR_NAME)
             ?: throw SmackParsingException.RequiredAttributeMissingException("Missing 'protocol' attribute")
         val protocol = try {
-            Connect.Protocols.valueOf(protocolStr.uppercase())
+            AsciiCase.enumValueOf(Connect.Protocols::class.java, protocolStr)
         } catch (e: Exception) {
             throw SmackParsingException("Invalid 'protocol': $protocolStr")
         }
         val typeStr = parser.getAttributeValue("", Connect.TYPE_ATTR_NAME)
             ?: throw SmackParsingException.RequiredAttributeMissingException("Missing 'type' attribute")
         val type = try {
-            Connect.Types.valueOf(typeStr.uppercase())
+            AsciiCase.enumValueOf(Connect.Types::class.java, typeStr)
         } catch (e: Exception) {
             throw SmackParsingException("Invalid 'type': $typeStr")
         }
