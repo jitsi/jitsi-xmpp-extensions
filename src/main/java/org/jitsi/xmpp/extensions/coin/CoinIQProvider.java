@@ -119,6 +119,7 @@ public class CoinIQProvider
         throws XmlPullParserException, IOException, SmackParsingException
     {
         CoinIQ coinIQ = new CoinIQ();
+        final int depth = parser.getDepth();
 
         String entity = parser
             .getAttributeValue("", CoinIQ.ENTITY_ATTR_NAME);
@@ -182,7 +183,8 @@ public class CoinIQProvider
 
             if (eventType == XmlPullParser.Event.END_ELEMENT)
             {
-                if (parser.getName().equals(CoinIQ.ELEMENT))
+                // The end tag of the element has the depth of its start tag. A child element can have the same name.
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }

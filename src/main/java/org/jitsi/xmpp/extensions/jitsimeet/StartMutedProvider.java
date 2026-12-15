@@ -58,7 +58,8 @@ public class StartMutedProvider
             case START_ELEMENT:
             {
                 elementName = parser.getName();
-                if (StartMutedPacketExtension.ELEMENT.equals(
+                // Read the attributes of this element only, not of a nested element with the same name.
+                if (parser.getDepth() == depth && StartMutedPacketExtension.ELEMENT.equals(
                     elementName))
                 {
                     boolean audioMute = Boolean.parseBoolean(
@@ -76,9 +77,8 @@ public class StartMutedProvider
             }
             case END_ELEMENT:
             {
-                elementName = parser.getName();
-                if (StartMutedPacketExtension.ELEMENT.equals(
-                    elementName))
+                // The end tag of the element has the depth of its start tag. A child element can have the same name.
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }

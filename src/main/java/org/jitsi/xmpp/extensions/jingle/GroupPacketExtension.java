@@ -138,6 +138,7 @@ public class GroupPacketExtension
         throws XmlPullParserException, IOException, SmackParsingException
     {
         GroupPacketExtension group = new GroupPacketExtension();
+        final int depth = parser.getDepth();
 
         String semantics = parser.getAttributeValue("", SEMANTICS_ATTR_NAME);
         if (semantics != null)
@@ -162,7 +163,7 @@ public class GroupPacketExtension
             }
 
             if ((eventType == XmlPullParser.Event.END_ELEMENT)
-                && parser.getName().equals(ELEMENT))
+                && parser.getDepth() == depth)
             {
                 done = true;
             }

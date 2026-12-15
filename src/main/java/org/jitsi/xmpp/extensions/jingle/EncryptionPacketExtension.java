@@ -53,6 +53,11 @@ public class EncryptionPacketExtension
     private final List<CryptoPacketExtension> cryptoList = new ArrayList<>();
 
     /**
+     * The elements of {@link #cryptoList}, to find a duplicate without a search in the list.
+     */
+    private final Set<CryptoPacketExtension> cryptoSet = new HashSet<>();
+
+    /**
      * Creates a new instance of this <tt>EncryptionPacketExtension</tt>.
      */
     public EncryptionPacketExtension()
@@ -67,7 +72,7 @@ public class EncryptionPacketExtension
      */
     public void addCrypto(CryptoPacketExtension crypto)
     {
-        if (!cryptoList.contains(crypto))
+        if (cryptoSet.add(crypto))
         {
             cryptoList.add(crypto);
         }

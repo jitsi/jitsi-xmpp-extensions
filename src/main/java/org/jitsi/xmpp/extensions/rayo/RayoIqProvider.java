@@ -89,6 +89,8 @@ public class RayoIqProvider
         }
 
         String rootElement = parser.getName();
+        // The end tag of this element has the same depth. An element that is nested in it can have the same name.
+        final int initialDepth = parser.getDepth();
 
         RayoIq iq;
         DialIq dial;
@@ -143,7 +145,7 @@ public class RayoIqProvider
                 {
                     String name = parser.getName();
 
-                    if (rootElement.equals(name))
+                    if (parser.getDepth() == initialDepth)
                     {
                         done = true;
                     }

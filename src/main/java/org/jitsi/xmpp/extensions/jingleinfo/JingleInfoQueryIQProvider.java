@@ -65,6 +65,8 @@ public class JingleInfoQueryIQProvider
     {
         boolean done = false;
         JingleInfoQueryIQ iq = new JingleInfoQueryIQ();
+        // The end tag of the element has the depth of its start tag. A child element can have the same name.
+        final int depth = parser.getDepth();
 
         // Now go on and parse the session element's content.
         while (!done)
@@ -85,7 +87,7 @@ public class JingleInfoQueryIQProvider
             }
             if (eventType == XmlPullParser.Event.END_ELEMENT)
             {
-                if (parser.getName().equals(JingleInfoQueryIQ.ELEMENT))
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }

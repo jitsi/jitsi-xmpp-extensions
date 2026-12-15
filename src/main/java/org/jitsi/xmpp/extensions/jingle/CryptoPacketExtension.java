@@ -271,10 +271,7 @@ public class CryptoPacketExtension
      */
     private static boolean equalsStrings(String string1, String string2)
     {
-        return (
-                ((string1 == null) && (string2 == null))
-                || string1.equals(string2)
-               );
+        return Objects.equals(string1, string2);
     }
 
     /**

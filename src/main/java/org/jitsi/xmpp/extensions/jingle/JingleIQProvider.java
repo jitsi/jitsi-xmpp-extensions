@@ -376,8 +376,9 @@ public class JingleIQProvider extends SafeParseIqProvider<JingleIQ>
                 }
             }
 
+            // The end tag of the element has the depth of its start tag. A child element can have the same name.
             if ((eventType == XmlPullParser.Event.END_ELEMENT)
-                    && parser.getName().equals(JingleIQ.ELEMENT))
+                    && parser.getDepth() == initialDepth)
             {
                     done = true;
             }

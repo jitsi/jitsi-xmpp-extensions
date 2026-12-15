@@ -109,10 +109,11 @@ public class RemoteControlExtensionProvider
 
         while (!done)
         {
+            // Do not catch an exception of the parser. The parser cannot continue after it.
+            XmlPullParser.Event eventType = parser.next();
+
             try
             {
-                XmlPullParser.Event eventType = parser.next();
-
                 if (eventType == XmlPullParser.Event.START_ELEMENT)
                 {
                     if (parser.getName().equals(ELEMENT_MOUSE_MOVE))

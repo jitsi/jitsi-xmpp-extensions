@@ -43,6 +43,8 @@ public class InputEvtIQProvider
 
         inputEvtIQ.setAction(action);
 
+        // The end tag of the element has the depth of its start tag. A child element can have the same name.
+        final int depth = parser.getDepth();
         boolean done = false;
 
         while (!done)
@@ -61,7 +63,7 @@ public class InputEvtIQProvider
                 break;
 
             case END_ELEMENT:
-                if (InputEvtIQ.ELEMENT.equals(parser.getName()))
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }

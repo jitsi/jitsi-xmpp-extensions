@@ -15,6 +15,7 @@
  */
 package org.jitsi.xmpp.extensions.jitsimeet;
 
+import org.jitsi.xmpp.extensions.coin.*;
 import org.jivesoftware.smack.packet.*;
 import org.jivesoftware.smack.parsing.*;
 import org.jivesoftware.smack.provider.*;
@@ -104,13 +105,11 @@ public class AvatarUrl
         public AvatarUrl parse(XmlPullParser parser, int depth, XmlEnvironment xmlEnvironment)
             throws XmlPullParserException, IOException, SmackParsingException
         {
-            parser.next();
-            final String address = parser.getText();
-
-            // Advance to end of extension.
-            while (parser.getEventType() != XmlPullParser.Event.END_ELEMENT)
+            // This leaves the parser at the end tag of the element, also when the element has child elements.
+            final String address = ParsingUtils.parseTextOfElement(parser, depth);
+            if (address == null)
             {
-                parser.next();
+                throw new XmlPullParserException("The element has no text");
             }
 
             return new AvatarUrl(address);
