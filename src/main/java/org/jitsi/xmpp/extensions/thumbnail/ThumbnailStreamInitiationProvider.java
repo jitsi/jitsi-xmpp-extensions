@@ -17,6 +17,7 @@ package org.jitsi.xmpp.extensions.thumbnail;
 
 import org.jitsi.utils.logging2.*;
 import org.jitsi.xmpp.extensions.*;
+import org.jitsi.xmpp.extensions.coin.*;
 import org.jivesoftware.smack.xml.*;
 import org.jivesoftware.smackx.si.packet.*;
 import org.jivesoftware.smackx.xdata.packet.*;
@@ -81,7 +82,7 @@ public class ThumbnailStreamInitiationProvider
                 }
                 else if (elementName.equals("desc"))
                 {
-                    desc = parser.nextText();
+                    desc = ParsingUtils.parseTextOfElement(parser, parser.getDepth());
                 }
                 else if (elementName.equals("range"))
                 {

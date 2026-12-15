@@ -18,6 +18,7 @@ package org.jitsi.xmpp.extensions;
 import org.jivesoftware.smack.packet.*;
 import org.jivesoftware.smack.parsing.*;
 import org.jivesoftware.smack.provider.*;
+import org.jivesoftware.smack.util.*;
 import org.jivesoftware.smack.xml.*;
 
 import java.io.*;
@@ -36,7 +37,17 @@ public abstract class SafeParseIqProvider<I extends IQ> extends IqProvider<I>
     {
         try
         {
-            return doParse(parser, initialDepth, iqData, xmlEnvironment);
+            I iq = doParse(parser, initialDepth, iqData, xmlEnvironment);
+
+            // The parser must be at the end tag of the element of this provider. An implementation can stop earlier,
+            // for example at the end tag of a child element that has the same name. Skip the rest of the element in
+            // that case.
+            if (parser.getDepth() >= initialDepth)
+            {
+                ParserUtils.forwardToEndTagOfDepth(parser, initialDepth);
+            }
+
+            return iq;
         }
         catch (XmlPullParserException | IOException | SmackParsingException e)
         {

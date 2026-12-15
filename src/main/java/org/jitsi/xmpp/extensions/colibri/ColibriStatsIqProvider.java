@@ -73,7 +73,8 @@ public class ColibriStatsIqProvider
         if (ColibriStatsIQ.ELEMENT.equals(parser.getName())
             && ColibriStatsIQ.NAMESPACE.equals(namespace))
         {
-            String rootElement = parser.getName();
+            // The end tag of this element has the same depth. An element that is nested in it can have the same name.
+            final int initialDepth = parser.getDepth();
 
             ColibriStatsIQ statsIQ = new ColibriStatsIQ();
             iq = statsIQ;
@@ -111,7 +112,7 @@ public class ColibriStatsIqProvider
                     {
                         String name = parser.getName();
 
-                        if (rootElement.equals(name))
+                        if (parser.getDepth() == initialDepth)
                         {
                             done = true;
                         }

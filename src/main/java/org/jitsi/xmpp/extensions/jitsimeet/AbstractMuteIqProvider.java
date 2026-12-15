@@ -51,6 +51,8 @@ public abstract class AbstractMuteIqProvider<T extends AbstractMuteIq>
         }
 
         String rootElement = parser.getName();
+        // The end tag of this element has the same depth. An element that is nested in it can have the same name.
+        final int initialDepth = parser.getDepth();
 
         T iq;
 
@@ -84,9 +86,7 @@ public abstract class AbstractMuteIqProvider<T extends AbstractMuteIq>
             {
                 case END_ELEMENT:
                 {
-                    String name = parser.getName();
-
-                    if (rootElement.equals(name))
+                    if (parser.getDepth() == initialDepth)
                     {
                         done = true;
                     }
@@ -95,8 +95,12 @@ public abstract class AbstractMuteIqProvider<T extends AbstractMuteIq>
 
                 case TEXT_CHARACTERS:
                 {
-                    Boolean mute = Boolean.parseBoolean(parser.getText());
-                    iq.setMute(mute);
+                    // Only the text of this element, not the text of a child element.
+                    if (parser.getDepth() == initialDepth)
+                    {
+                        Boolean mute = Boolean.parseBoolean(parser.getText());
+                        iq.setMute(mute);
+                    }
                     break;
                 }
             }

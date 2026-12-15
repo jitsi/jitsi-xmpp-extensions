@@ -80,7 +80,8 @@ public class ReasonProvider extends ExtensionElementProvider<ReasonPacketExtensi
             }
             else if (eventType == XmlPullParser.Event.END_ELEMENT)
             {
-                if (parser.getName().equals(ReasonPacketExtension.ELEMENT))
+                // The end tag of the element has the depth of its start tag. A child element can have the same name.
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }

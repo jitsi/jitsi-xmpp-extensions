@@ -33,7 +33,7 @@ public class RedirectProvider
     extends ExtensionElementProvider<RedirectPacketExtension>
 {
     /**
-     * Parses a reason extension sub-packet and creates a {@link
+     * Parses a redirect extension sub-packet and creates a {@link
      * RedirectPacketExtension} instance. At the beginning of the method call,
      * the xml parser will be positioned on the opening element of the packet
      * extension. As required by the smack API, at the end of the method call,
@@ -50,20 +50,9 @@ public class RedirectProvider
     public RedirectPacketExtension parse(XmlPullParser parser, int depth, XmlEnvironment xmlEnvironment)
         throws XmlPullParserException, IOException, SmackParsingException
     {
-        String text;
-        boolean done = false;
-        text = ParsingUtils.parseText(parser);
-
-        while (!done)
-        {
-            if (parser.next() == XmlPullParser.Event.END_ELEMENT)
-            {
-                if (parser.getName().equals(RedirectPacketExtension.ELEMENT))
-                {
-                    done = true;
-                }
-            }
-        }
+        // This leaves the parser at the end tag of this element, also when the element has child elements. The
+        // method ParsingUtils.parseText() stops at the first end tag, which can be the end tag of a child element.
+        String text = ParsingUtils.parseTextOfElement(parser, depth);
 
         RedirectPacketExtension redirectExt = new RedirectPacketExtension();
         redirectExt.setText(text);

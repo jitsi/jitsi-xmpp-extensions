@@ -83,7 +83,7 @@ public class EndpointProvider
                     break;
                 case EndpointPacketExtension.ELEMENT_DISCONNECTION:
                     ext.setDisconnectionType(
-                        DisconnectionType.parseString(parser.getText()));
+                        DisconnectionType.parseString(ParsingUtils.parseText(parser)));
                     break;
                 case EndpointPacketExtension.ELEMENT_JOINING:
                     ext.setJoiningType(JoiningType.parseString(
