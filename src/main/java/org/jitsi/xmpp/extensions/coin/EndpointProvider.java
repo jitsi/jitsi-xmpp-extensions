@@ -79,19 +79,19 @@ public class EndpointProvider
                 switch (elementName)
                 {
                 case EndpointPacketExtension.ELEMENT_DISPLAY_TEXT:
-                    ext.setDisplayText(ParsingUtils.parseText(parser));
+                    ext.setDisplayText(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                     break;
                 case EndpointPacketExtension.ELEMENT_DISCONNECTION:
                     ext.setDisconnectionType(
-                        DisconnectionType.parseString(ParsingUtils.parseText(parser)));
+                        DisconnectionType.parseString(ParsingUtils.parseTextOfElement(parser, parser.getDepth())));
                     break;
                 case EndpointPacketExtension.ELEMENT_JOINING:
                     ext.setJoiningType(JoiningType.parseString(
-                        ParsingUtils.parseText(parser)));
+                        ParsingUtils.parseTextOfElement(parser, parser.getDepth())));
                     break;
                 case EndpointPacketExtension.ELEMENT_STATUS:
                     ext.setStatus(EndpointStatusType.parseString(
-                        ParsingUtils.parseText(parser)));
+                        ParsingUtils.parseTextOfElement(parser, parser.getDepth())));
                     break;
                 case CallInfoPacketExtension.ELEMENT:
                 {
@@ -115,8 +115,8 @@ public class EndpointProvider
             }
             else if (eventType == XmlPullParser.Event.END_ELEMENT)
             {
-                if (parser.getName().equals(
-                        EndpointPacketExtension.ELEMENT))
+                // The end tag of the element has the depth of its start tag. A child element can have the same name.
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }
