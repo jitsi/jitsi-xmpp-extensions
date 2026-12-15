@@ -9,7 +9,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <!-- Make sure this matches the version of the jxmpp artifacts inherited from smack. -->
     <jxmpp.version>1.0.3</jxmpp.version>
-    <smack.version>4.4.8-jitsi-6</smack.version>
+    <smack.version>4.4.8-jitsi-7</smack.version>
     <junit.version>5.14.4</junit.version>
     <junit.platform.version>1.14.4</junit.platform.version>
     <kotlin.version>2.4.21</kotlin.version>
