@@ -16,6 +16,7 @@
 package org.jitsi.xmpp.extensions.jitsimeet;
 
 import org.jitsi.utils.logging2.*;
+import org.jitsi.xmpp.extensions.coin.*;
 import org.jivesoftware.smack.packet.*;
 import org.jivesoftware.smack.provider.*;
 import org.jivesoftware.smack.util.*;
@@ -261,44 +262,74 @@ public class IdentityPacketExtension
             String userAvatarUrl = null;
             String groupId = null;
 
+            // Only the first user element that is a direct child of the identity element has the user data. The
+            // elements in other child elements (for example a creator_user element) are not a part of it.
             boolean done = false;
+            boolean userSeen = false;
+            boolean inUser = false;
 
             try
             {
                 do
                 {
-                    parser.next();
+                    XmlPullParser.Event eventType = parser.next();
 
-                    if (parser.getEventType() == XmlPullParser.Event.START_ELEMENT)
+                    if (eventType == XmlPullParser.Event.START_ELEMENT)
                     {
-                        currentTag = parser.getName();
-                    }
-                    else if (parser.getEventType() == XmlPullParser.Event.TEXT_CHARACTERS)
-                    {
-                        switch (currentTag)
+                        int elementDepth = parser.getDepth();
+                        String name = parser.getName();
+
+                        if (elementDepth == depth + 1)
                         {
-                            case USER_AVATAR_URL_ELEMENT:
-                                userAvatarUrl = parser.getText();
-                                break;
-                            case USER_ID_ELEMENT:
-                                userId = parser.getText();
-                                break;
-                            case USER_NAME_ELEMENT:
-                                userName = parser.getText();
-                                break;
-                            case GROUP_ELEMENT:
-                                groupId = parser.getText();
-                                break;
-                            default:
-                                break;
+                            if (USER_ELEMENT.equals(name) && !userSeen)
+                            {
+                                userSeen = true;
+                                inUser = true;
                             }
+                            else if (GROUP_ELEMENT.equals(name) && groupId == null)
+                            {
+                                groupId = ParsingUtils.parseTextOfElement(parser, elementDepth);
+                            }
+                        }
+                        else if (inUser && elementDepth == depth + 2)
+                        {
+                            switch (name)
+                            {
+                                case USER_AVATAR_URL_ELEMENT:
+                                    if (userAvatarUrl == null)
+                                    {
+                                        userAvatarUrl = ParsingUtils.parseTextOfElement(parser, elementDepth);
+                                    }
+                                    break;
+                                case USER_ID_ELEMENT:
+                                    if (userId == null)
+                                    {
+                                        userId = ParsingUtils.parseTextOfElement(parser, elementDepth);
+                                    }
+                                    break;
+                                case USER_NAME_ELEMENT:
+                                    if (userName == null)
+                                    {
+                                        userName = ParsingUtils.parseTextOfElement(parser, elementDepth);
+                                    }
+                                    break;
+                                default:
+                                    break;
+                            }
+                        }
                     }
-                    else if (parser.getEventType() == XmlPullParser.Event.END_ELEMENT)
+                    else if (eventType == XmlPullParser.Event.END_ELEMENT)
                     {
-                        currentTag = parser.getName();
                         // The end tag of the element has the depth of its start tag. A child element can have the
                         // same name.
-                        done = parser.getDepth() == depth;
+                        if (parser.getDepth() == depth)
+                        {
+                            done = true;
+                        }
+                        else if (parser.getDepth() == depth + 1)
+                        {
+                            inUser = false;
+                        }
                     }
                 }
                 while (!done);

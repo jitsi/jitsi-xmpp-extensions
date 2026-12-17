@@ -80,7 +80,11 @@ public class ParsingUtils
      * come across or <tt>null</tt> if we encounter a closing tag first.
      *
      * @throws java.lang.Exception if an error occurs parsing the XML.
+     *
+     * @deprecated This method stops at the first end tag, which can be the end tag of a child element. Use
+     * {@link #parseTextOfElement(XmlPullParser, int)}.
      */
+    @Deprecated
     public static String parseText(XmlPullParser parser)
             throws XmlPullParserException, IOException, SmackParsingException
     {

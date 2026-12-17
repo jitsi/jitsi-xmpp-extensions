@@ -277,7 +277,8 @@ class ConnectProvider : DefaultPacketExtensionProvider<Connect>(Connect::class.j
             val eventType = parser.next()
             when (eventType) {
                 XmlPullParser.Event.START_ELEMENT -> {
-                    when (parser.name) {
+                    // Only the direct children of the element are read.
+                    when (parser.name.takeIf { parser.depth == depth + 1 }) {
                         Connect.HttpHeader.ELEMENT -> {
                             val headerName = parser.getAttributeValue("", Connect.HttpHeader.NAME_ATTR_NAME)
                                 ?: throw SmackParsingException.RequiredAttributeMissingException(
