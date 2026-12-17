@@ -65,22 +65,22 @@ public class StateProvider
                 if (elementName.equals(StatePacketExtension.ELEMENT_ACTIVE))
                 {
                     ext.setActive(
-                            Boolean.parseBoolean(ParsingUtils.parseText(parser)) ? 1 : 0);
+                            Boolean.parseBoolean(ParsingUtils.parseTextOfElement(parser, parser.getDepth())) ? 1 : 0);
                 }
                 else if (elementName.equals(StatePacketExtension.ELEMENT_LOCKED))
                 {
                     ext.setLocked(
-                            Boolean.parseBoolean(ParsingUtils.parseText(parser)) ? 1 : 0);
+                            Boolean.parseBoolean(ParsingUtils.parseTextOfElement(parser, parser.getDepth())) ? 1 : 0);
                 }
                 if (elementName.equals(StatePacketExtension.ELEMENT_USER_COUNT))
                 {
-                    ext.setUserCount(Integer.parseInt(ParsingUtils.parseText(parser)));
+                    ext.setUserCount(Integer.parseInt(ParsingUtils.parseTextOfElement(parser, parser.getDepth())));
                 }
             }
             else if (eventType == XmlPullParser.Event.END_ELEMENT)
             {
-                if (parser.getName().equals(
-                        StatePacketExtension.ELEMENT))
+                // The end tag of the element has the depth of its start tag. A child element can have the same name.
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }

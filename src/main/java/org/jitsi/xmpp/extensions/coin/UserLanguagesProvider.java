@@ -64,13 +64,13 @@ public class UserLanguagesProvider
                 if (elementName.equals(
                         UserLanguagesPacketExtension.ELEMENT_LANGUAGES))
                 {
-                    ext.setLanguages(ParsingUtils.parseText(parser));
+                    ext.setLanguages(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                 }
             }
             else if (eventType == XmlPullParser.Event.END_ELEMENT)
             {
-                if (parser.getName().equals(
-                        UserLanguagesPacketExtension.ELEMENT))
+                // The end tag of the element has the depth of its start tag. A child element can have the same name.
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }

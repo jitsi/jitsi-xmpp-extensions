@@ -59,19 +59,15 @@ public abstract class EmptyElementIqProvider<T extends IQ>
         if (namespace.equals(parser.getNamespace())
             && element.equals(parser.getName()))
         {
-            String rootElement = parser.getName();
             iq = createInstance();
 
             boolean done = false;
             while (!done)
             {
-                if (parser.next() == Event.END_ELEMENT)
+                // The end tag of the element has the depth of its start tag. A child element can have the same name.
+                if (parser.next() == Event.END_ELEMENT && parser.getDepth() == initialDepth)
                 {
-                    String name = parser.getName();
-                    if (rootElement.equals(name))
-                    {
-                        done = true;
-                    }
+                    done = true;
                 }
             }
         }

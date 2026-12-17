@@ -261,6 +261,8 @@ public class IdentityPacketExtension
             String userAvatarUrl = null;
             String groupId = null;
 
+            boolean done = false;
+
             try
             {
                 do
@@ -294,9 +296,12 @@ public class IdentityPacketExtension
                     else if (parser.getEventType() == XmlPullParser.Event.END_ELEMENT)
                     {
                         currentTag = parser.getName();
+                        // The end tag of the element has the depth of its start tag. A child element can have the
+                        // same name.
+                        done = parser.getDepth() == depth;
                     }
                 }
-                while (!ELEMENT.equals(currentTag));
+                while (!done);
             }
             catch (XmlPullParserException | IOException e)
             {

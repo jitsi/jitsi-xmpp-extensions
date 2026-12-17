@@ -42,6 +42,8 @@ public class ThumbnailStreamInitiationProvider
         throws Exception
     {
         boolean done = false;
+        // The end tag of the element has the depth of its start tag. A child element can have the same name.
+        final int depth = parser.getDepth();
 
         // si
         String id = parser.getAttributeValue("", "id");
@@ -100,7 +102,7 @@ public class ThumbnailStreamInitiationProvider
             }
             else if (eventType == XmlPullParser.Event.END_ELEMENT)
             {
-                if (elementName.equals("si"))
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }

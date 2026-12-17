@@ -75,7 +75,7 @@ public class ReasonProvider extends ExtensionElementProvider<ReasonPacketExtensi
                 else if (elementName.equals(
                                 ReasonPacketExtension.TEXT_ELEMENT))
                 {
-                    text = ParsingUtils.parseText(parser);
+                    text = ParsingUtils.parseTextOfElement(parser, parser.getDepth());
                 }
             }
             else if (eventType == XmlPullParser.Event.END_ELEMENT)
