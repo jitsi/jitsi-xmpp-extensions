@@ -74,20 +74,20 @@ public class ConferenceMediumProvider
                 switch (elementName)
                 {
                 case MediaPacketExtension.ELEMENT_DISPLAY_TEXT:
-                    ext.setDisplayText(ParsingUtils.parseText(parser));
+                    ext.setDisplayText(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                     break;
                 case MediaPacketExtension.ELEMENT_STATUS:
-                    ext.setStatus(ParsingUtils.parseText(parser));
+                    ext.setStatus(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                     break;
                 case MediaPacketExtension.ELEMENT_TYPE:
-                    ext.setType(ParsingUtils.parseText(parser));
+                    ext.setType(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                     break;
                 }
             }
             else if (eventType == XmlPullParser.Event.END_ELEMENT)
             {
-                if (parser.getName().equals(
-                        ConferenceMediumPacketExtension.ELEMENT))
+                // The end tag of the element has the depth of its start tag. A child element can have the same name.
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }

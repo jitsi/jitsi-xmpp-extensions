@@ -70,12 +70,13 @@ public class RelayProvider
                 }
                 else if (elementName.equals("token"))
                 {
-                    ext.setToken(ParsingUtils.parseText(parser));
+                    ext.setToken(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                 }
             }
             else if (eventType == XmlPullParser.Event.END_ELEMENT)
             {
-                if (parser.getName().equals(RelayPacketExtension.ELEMENT))
+                // The end tag of the element has the depth of its start tag. A child element can have the same name.
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }

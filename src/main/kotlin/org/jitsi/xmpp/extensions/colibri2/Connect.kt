@@ -277,7 +277,8 @@ class ConnectProvider : DefaultPacketExtensionProvider<Connect>(Connect::class.j
             val eventType = parser.next()
             when (eventType) {
                 XmlPullParser.Event.START_ELEMENT -> {
-                    when (parser.name) {
+                    // Only the direct children of the element are read.
+                    when (parser.name.takeIf { parser.depth == depth + 1 }) {
                         Connect.HttpHeader.ELEMENT -> {
                             val headerName = parser.getAttributeValue("", Connect.HttpHeader.NAME_ATTR_NAME)
                                 ?: throw SmackParsingException.RequiredAttributeMissingException(
@@ -318,13 +319,13 @@ class ConnectProvider : DefaultPacketExtensionProvider<Connect>(Connect::class.j
 
                         Connect.Exports.ELEMENT -> {
                             connect.setExports(
-                                parseSourceNames(parser, Connect.Exports.ELEMENT, Connect.Export.ELEMENT)
+                                parseSourceNames(parser, Connect.Export.ELEMENT)
                             )
                         }
 
                         Connect.Requests.ELEMENT -> {
                             connect.setRequests(
-                                parseSourceNames(parser, Connect.Requests.ELEMENT, Connect.Request.ELEMENT)
+                                parseSourceNames(parser, Connect.Request.ELEMENT)
                             )
                         }
                     }
@@ -345,16 +346,18 @@ class ConnectProvider : DefaultPacketExtensionProvider<Connect>(Connect::class.j
 
     /**
      * Parses a container element (e.g. <exports>) holding a list of source-name items (e.g. <export name='...'/>),
-     * returning the list of source names. The parser is left positioned on the container's end element.
+     * returning the list of source names. The parser must be at the start tag of the container. It is left positioned
+     * on the end tag of the container, which has the depth of its start tag.
      */
     @Throws(XmlPullParserException::class, IOException::class, SmackParsingException::class)
-    private fun parseSourceNames(parser: XmlPullParser, containerElement: String, itemElement: String): List<String> {
+    private fun parseSourceNames(parser: XmlPullParser, itemElement: String): List<String> {
         val names = mutableListOf<String>()
+        val containerDepth = parser.depth
         var done = false
         while (!done) {
             when (parser.next()) {
                 XmlPullParser.Event.START_ELEMENT -> {
-                    if (parser.name == itemElement) {
+                    if (parser.depth == containerDepth + 1 && parser.name == itemElement) {
                         val name = parser.getAttributeValue("", Connect.Export.NAME_ATTR_NAME)
                             ?: throw SmackParsingException.RequiredAttributeMissingException(
                                 "Missing 'name' attribute in $itemElement element"
@@ -364,7 +367,7 @@ class ConnectProvider : DefaultPacketExtensionProvider<Connect>(Connect::class.j
                 }
 
                 XmlPullParser.Event.END_ELEMENT -> {
-                    if (parser.name == containerElement) {
+                    if (parser.depth == containerDepth) {
                         done = true
                     }
                 }

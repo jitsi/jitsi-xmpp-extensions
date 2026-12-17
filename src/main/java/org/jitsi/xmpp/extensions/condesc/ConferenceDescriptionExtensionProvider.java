@@ -63,7 +63,8 @@ public class ConferenceDescriptionExtensionProvider
             {
                 case START_ELEMENT:
                     elementName = parser.getName();
-                    if (TransportExtension.ELEMENT.equals(elementName))
+                    // Only a child element of this element is a transport element.
+                    if (parser.getDepth() == depth + 1 && TransportExtension.ELEMENT.equals(elementName))
                     {
                         String transportNs = parser.getNamespace();
                         if (transportNs != null)
@@ -75,19 +76,23 @@ public class ConferenceDescriptionExtensionProvider
                     break;
 
                 case END_ELEMENT:
-                    switch (parser.getName())
+                    // The end tag of the element has the depth of its start tag. A child element can have the same
+                    // name.
+                    if (parser.getDepth() == depth)
                     {
-                        case ConferenceDescriptionExtension.ELEMENT:
-                            done = true;
-                            break;
-
-                        case TransportExtension.ELEMENT:
-                            if (transportExt != null)
-                            {
-                                packetExtension.addChildExtension(transportExt);
-                            }
-                            break;
+                        done = true;
                     }
+                    else if (parser.getDepth() == depth + 1 && TransportExtension.ELEMENT.equals(parser.getName()))
+                    {
+                        if (transportExt != null)
+                        {
+                            packetExtension.addChildExtension(transportExt);
+                        }
+                    }
+                    break;
+
+                default:
+                    break;
             }
         }
 

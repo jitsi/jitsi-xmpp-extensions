@@ -73,26 +73,26 @@ public class MediaProvider
                 switch (elementName)
                 {
                 case MediaPacketExtension.ELEMENT_DISPLAY_TEXT:
-                    ext.setDisplayText(ParsingUtils.parseText(parser));
+                    ext.setDisplayText(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                     break;
                 case MediaPacketExtension.ELEMENT_LABEL:
-                    ext.setLabel(ParsingUtils.parseText(parser));
+                    ext.setLabel(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                     break;
                 case MediaPacketExtension.ELEMENT_SRC_ID:
-                    ext.setSrcID(ParsingUtils.parseText(parser));
+                    ext.setSrcID(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                     break;
                 case MediaPacketExtension.ELEMENT_STATUS:
-                    ext.setStatus(ParsingUtils.parseText(parser));
+                    ext.setStatus(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                     break;
                 case MediaPacketExtension.ELEMENT_TYPE:
-                    ext.setType(ParsingUtils.parseText(parser));
+                    ext.setType(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                     break;
                 }
             }
             else if (eventType == XmlPullParser.Event.END_ELEMENT)
             {
-                if (parser.getName().equals(
-                        MediaPacketExtension.ELEMENT))
+                // The end tag of the element has the depth of its start tag. A child element can have the same name.
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }

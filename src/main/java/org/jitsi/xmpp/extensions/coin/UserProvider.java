@@ -80,7 +80,7 @@ public class UserProvider
             {
                 if (elementName.equals(UserPacketExtension.ELEMENT_DISPLAY_TEXT))
                 {
-                    ext.setDisplayText(ParsingUtils.parseText(parser));
+                    ext.setDisplayText(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                 }
                 else if (elementName.equals(EndpointPacketExtension.ELEMENT))
                 {
@@ -90,7 +90,8 @@ public class UserProvider
             }
             else if (eventType == XmlPullParser.Event.END_ELEMENT)
             {
-                if (parser.getName().equals(UserPacketExtension.ELEMENT))
+                // The end tag of the element has the depth of its start tag. A child element can have the same name.
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }

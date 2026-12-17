@@ -65,20 +65,20 @@ public class DescriptionProvider
                 switch (elementName)
                 {
                 case DescriptionPacketExtension.ELEMENT_SUBJECT:
-                    ext.setSubject(ParsingUtils.parseText(parser));
+                    ext.setSubject(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                     break;
                 case DescriptionPacketExtension.ELEMENT_FREE_TEXT:
-                    ext.setFreeText(ParsingUtils.parseText(parser));
+                    ext.setFreeText(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                     break;
                 case DescriptionPacketExtension.ELEMENT_DISPLAY_TEXT:
-                    ext.setDisplayText(ParsingUtils.parseText(parser));
+                    ext.setDisplayText(ParsingUtils.parseTextOfElement(parser, parser.getDepth()));
                     break;
                 }
             }
             else if (eventType == XmlPullParser.Event.END_ELEMENT)
             {
-                if (parser.getName().equals(
-                        DescriptionPacketExtension.ELEMENT))
+                // The end tag of the element has the depth of its start tag. A child element can have the same name.
+                if (parser.getDepth() == depth)
                 {
                     done = true;
                 }
